@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noxass Shop - Cày Thuê Blox Fruits</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0b1220, var(--bg));
+      color: var(--text);
+      padding: 20px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .hero {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1 { margin: 10px 0 6px; font-size: 24px; }
+    p { margin: 0; color: var(--muted); line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price { font-size: 20px; font-weight: 800; color: var(--accent-2); }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #062033;
+    }
+    .box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    input, textarea, select {
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #0f172a;
+      color: var(--text);
+    }
+    ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">NO BAY LƯỢN • AN TOÀN</span>
+      <h1>Cày Thuê Blox Fruits</h1>
+      <p>Farm không fly/tween. Ưu tiên khách không gấp, đúng thứ tự nhận đơn.</p>
+    </section>
+
+    <section class="grid">
+      <div class="item">
+        <div>
+          <strong>Lv 1 → Sea 2</strong>
+          <div class="price">20.000đ</div>
+        </div>
+        <button onclick="pickPkg('Lv 1 → Sea 2 (20.000đ)')">Chọn gói</button>
+      </div>
+      <div class="item">
+        <div>
+          <strong>Sea 2 → Sea 3</strong>
+          <div class="price">20.000đ</div>
+        </div>
+        <button onclick="pickPkg('Sea 2 → Sea 3 (20.000đ)')">Chọn gói</button>
+      </div>
+      <div class="item">
+        <div>
+          <strong>Lv 1500 → Max</strong>
+          <div class="price">30.000đ</div>
+        </div>
+        <button onclick="pickPkg('Lv 1500 → Max (30.000đ)')">Chọn gói</button>
+      </div>
+      <div class="item">
+        <div>
+          <strong>Combo Lv 1 → Max</strong>
+          <div class="price">50.000đ</div>
+        </div>
+        <button onclick="pickPkg('Combo Lv 1 → Max (50.000đ)')">Chọn gói</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <strong>Tạo tin nhắn đặt đơn nhanh</strong>
+      <label>Gói đã chọn
+        <select id="pkg">
+          <option>Lv 1 → Sea 2 (20.000đ)</option>
+          <option>Sea 2 → Sea 3 (20.000đ)</option>
+          <option>Lv 1500 → Max (30.000đ)</option>
+          <option>Combo Lv 1 → Max (50.000đ)</option>
+        </select>
+      </label>
+      <label>Tên / Nick liên hệ
+        <input id="contact" placeholder="VD: TikTok @abc" />
+      </label>
+      <button onclick="copyOrder()">Copy tin nhắn đặt đơn</button>
+      <textarea id="out" rows="4" readonly></textarea>
+    </section>
+
+    <section class="box">
+      <strong>Lưu ý quan trọng</strong>
+      <ul>
+        <li>1 đơn có thể mất 1–2 tuần vì còn lịch đi học và kiểm tra.</li>
+        <li>Khi nào bắt đầu vô cày mới thanh toán (tránh hiểu lầm scam).</li>
+        <li>Tạm không nhận Garena / Liên Quân; kiểm tra vùng acc trước khi chốt.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    function pickPkg(name) {
+      document.getElementById('pkg').value = name;
+      copyOrder();
+    }
+    function copyOrder() {
+      const pkg = document.getElementById('pkg').value;
+      const contact = document.getElementById('contact').value.trim() || '(chưa điền)';
+      const text = `Đặt cày Blox Fruits: ${pkg} | Liên hệ: ${contact} | Xác nhận: bắt đầu cày mới trả tiền, không gấp (1-2 tuần).`;
+      const out = document.getElementById('out');
+      out.value = text;
+      navigator.clipboard?.writeText(text).catch(() => {});
+    }
+    copyOrder();
+  </script>
+</body>
+</html>
