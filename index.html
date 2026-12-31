@@ -189,12 +189,6 @@
       color: #fff;
     }
 
-    button.wrong-pass-btn {
-      background: #090c12;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.32);
-    }
-
     .hidden { display: none !important; }
 
     .msg-err { color: #fca5a5; font-size: 13px; font-weight: 700; margin-top: 6px; }
@@ -271,41 +265,41 @@
       margin-top: 12px;
     }
 
-    .status-pill {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 13px;
+    /* Màu chữ trạng thái (không dùng nền màu) */
+    .status-text {
+      font-weight: 900;
+      font-size: 14px;
     }
 
     .st-offline {
-      background: #ef4444;
-      color: #fff;
+      color: #ff4d4d;
     }
 
     .st-review {
-      background: #f59e0b;
-      color: #1a1100;
+      color: #facc15;
     }
 
     .st-farming {
       background: linear-gradient(90deg, #ff3b3b, #ff9f1c, #ffe600, #22c55e, #38bdf8, #a855f7, #ec4899);
       background-size: 240% 240%;
       animation: rainbowShift 3.5s linear infinite;
-      color: #0b0f19;
-      text-shadow: 0 0 8px rgba(255,255,255,0.65);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .st-done {
-      background: #22c55e;
-      color: #05210f;
+      color: #4ade80;
     }
 
     .st-wrong-pass {
-      background: #090c12;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #111827;
+      text-shadow: 0 0 1px rgba(255, 255, 255, 0.75);
+    }
+
+    .st-bad-serial {
+      color: #7f1d1d;
+      text-shadow: 0 0 1px rgba(255, 120, 120, 0.45);
     }
 
     @keyframes rainbowShift {
@@ -318,7 +312,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 66vh;
+      max-height: 62vh;
       overflow-y: auto;
       padding-right: 4px;
       -webkit-overflow-scrolling: touch;
@@ -536,6 +530,10 @@
           <b>3. Lịch sử sử dụng dịch vụ:</b>
           <div id="ordersList" style="margin-top:10px;"></div>
         </div>
+        <div class="me-line">
+          <b>4. Trạng thái dịch vụ:</b>
+          <div id="meServiceStatus" style="margin-top:8px;"></div>
+        </div>
       </div>
     </section>
 
@@ -543,9 +541,14 @@
     <section id="viewAdminOrders" class="hidden">
       <div class="box">
         <h2 style="margin:0 0 6px;font-size:20px;">4. Đơn Hàng (Admin — Ưu tiên Zing đứng đầu)</h2>
-        <p style="color:var(--muted);font-size:13px;margin:0 0 14px;">
-          Vuốt/cuộn danh sách ô chữ nhật bên dưới để xử lý đơn, bấm <b>Sai mk</b> khi check acc sai mật khẩu.
+        <p style="color:var(--muted);font-size:13px;margin:0 0 12px;">
+          Thông báo nạp thẻ mới sẽ hiện ở đây để Admin duyệt cày hoặc báo sai seri. Hủy đơn / Sai mk / Số seri ko dùng dc sẽ tự hoàn tiền.
         </p>
+
+        <h3 style="margin:8px 0 8px;font-size:15px;color:#fde047;">Thông báo nạp thẻ từ người dùng</h3>
+        <div id="adminTopupNotices" class="admin-orders-scroll" style="max-height:220px;margin-bottom:16px;"></div>
+
+        <h3 style="margin:8px 0 8px;font-size:15px;color:#38bdf8;">Danh sách đơn hàng</h3>
         <div id="adminOrdersList" class="admin-orders-scroll"></div>
       </div>
     </section>
@@ -608,15 +611,16 @@
 
   <script>
     const STORAGE_KEYS = {
-      USERS: 'noxass_users_v4',
-      SESSION: 'noxass_session_v4',
-      ORDERS: 'noxass_orders_v4',
-      USED_SERIALS: 'noxass_used_serials_v4'
+      USERS: 'noxass_users_v5',
+      SESSION: 'noxass_session_v5',
+      ORDERS: 'noxass_orders_v5',
+      USED_SERIALS: 'noxass_used_serials_v5',
+      TOPUP_NOTICES: 'noxass_topup_notices_v5'
     };
 
     const ADMIN_ACCOUNT = {
       id: 'Noxass_vn',
-      pass: 'Hao@2550@hao',
+      pass: 'Hao@2505@hao',
       role: 'admin',
       balance: Infinity
     };
@@ -672,6 +676,9 @@
       }
       if (!localStorage.getItem(STORAGE_KEYS.USED_SERIALS)) {
         writeJson(STORAGE_KEYS.USED_SERIALS, []);
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.TOPUP_NOTICES)) {
+        writeJson(STORAGE_KEYS.TOPUP_NOTICES, []);
       }
     }
 
@@ -918,6 +925,19 @@
         }
       }
 
+      const notices = readJson(STORAGE_KEYS.TOPUP_NOTICES, []);
+      notices.unshift({
+        id: 'TOP-' + Date.now().toString().slice(-6),
+        userId: user.id,
+        cardType,
+        label,
+        amount,
+        serial: cardSerial,
+        status: 'pending', // pending | approved | bad_serial
+        createdAt: new Date().toLocaleString('vi-VN')
+      });
+      writeJson(STORAGE_KEYS.TOPUP_NOTICES, notices);
+
       const session = getSession();
       writeJson(STORAGE_KEYS.SESSION, { ...(session || {}), lastCardType: cardType });
 
@@ -926,7 +946,7 @@
       document.getElementById('serialWrap').classList.add('hidden');
       updateAuthUI();
 
-      msg.textContent = `Nạp thành công ${cardType} ${label} (+${formatVnd(amount, user.role === 'admin')})!`;
+      msg.textContent = `Đã gửi nạp ${cardType} ${label} (+${formatVnd(amount, user.role === 'admin')}) và thông báo cho Admin!`;
       msg.classList.remove('hidden');
     }
 
@@ -976,13 +996,16 @@
       orders.unshift({
         id: 'ORD-' + Date.now().toString().slice(-6),
         ownerId: user.id,
-        pkg: `${selectedPkg.name} (${formatVnd(selectedPkg.price)})`,
+        ownerRole: user.role,
+        pkg: selectedPkg.name,
+        price: selectedPkg.price,
         rbxUser,
         rbxPass,
         tiktokId,
         cardType,
         denom: formatVnd(selectedPkg.price),
-        status: 'offline',
+        status: 'offline', // offline | review | farming | done | wrong_pass | bad_serial
+        refunded: false,
         createdAt: new Date().toLocaleString('vi-VN')
       });
       writeJson(STORAGE_KEYS.ORDERS, orders);
@@ -1004,9 +1027,25 @@
           return { text: 'Hoàn thành', cls: 'st-done' };
         case 'wrong_pass':
           return { text: 'Sai mk 🤔', cls: 'st-wrong-pass' };
+        case 'bad_serial':
+          return { text: 'Số seri ko dùng dc 🧐❗️', cls: 'st-bad-serial' };
         default:
           return { text: 'Chủ shop chưa on nên chưa nhận đơn', cls: 'st-offline' };
       }
+    }
+
+    function refundOrderIfNeeded(order) {
+      if (!order || order.refunded || order.ownerRole === 'admin') return;
+      const price = Number(order.price || 0);
+      if (price <= 0) return;
+
+      const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+      const uIdx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === String(order.ownerId || '').trim().toLowerCase());
+      if (uIdx !== -1) {
+        users[uIdx].balance = Number(users[uIdx].balance || 0) + price;
+        writeJson(STORAGE_KEYS.USERS, users);
+      }
+      order.refunded = true;
     }
 
     function renderMe() {
@@ -1014,11 +1053,13 @@
       const meName = document.getElementById('meName');
       const meBalance = document.getElementById('meBalance');
       const container = document.getElementById('ordersList');
+      const serviceStatusEl = document.getElementById('meServiceStatus');
 
       if (!user) {
         meName.textContent = 'Chưa đăng nhập';
         meBalance.textContent = '0 đ';
         container.innerHTML = '<p style="color:var(--muted);">Vui lòng đăng nhập để xem lịch sử.</p>';
+        serviceStatusEl.innerHTML = '<span class="status-text st-offline">Chủ shop chưa on nên chưa nhận đơn</span>';
         return;
       }
 
@@ -1032,22 +1073,34 @@
         : allOrders.filter(o => o.ownerId === user.id);
 
       if (!orders.length) {
+        serviceStatusEl.innerHTML = '<div>Gói: Chưa có đơn • Trạng thái: <span class="status-text st-offline">Chủ shop chưa on nên chưa nhận đơn</span></div>';
+      } else {
+        const latest = orders[0];
+        const stLatest = statusMeta(latest.status);
+        serviceStatusEl.innerHTML = `
+          <div><b>Đơn ${escapeHtml(latest.id)}:</b> ${escapeHtml(latest.pkg)} (${escapeHtml(latest.rbxUser)})</div>
+          <div style="margin-top:4px;"><b>Trạng thái hiện tại:</b> <span class="status-text ${stLatest.cls}">${stLatest.text}</span></div>
+        `;
+      }
+
+      if (!orders.length) {
         container.innerHTML = '<p style="color:var(--muted);margin:0;">Chưa có đơn hàng nào.</p>';
         return;
       }
 
       container.innerHTML = orders.map(o => {
         const st = statusMeta(o.status);
+        const refundTag = o.refunded ? ' • <b>Đã hoàn tiền</b>' : '';
         return `
           <div class="order-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong>Mã đơn: ${escapeHtml(o.id)} • ${escapeHtml(o.pkg)}</strong>
-              <span class="status-pill ${st.cls}">${st.text}</span>
+              <span class="status-text ${st.cls}">${st.text}</span>
             </div>
             <div class="order-row"><b>Tên TK:</b> ${escapeHtml(o.rbxUser)}</div>
             <div class="order-row"><b>MK TK:</b> ${escapeHtml(o.rbxPass)}</div>
             <div class="order-row"><b>ID TikTok:</b> ${escapeHtml(o.tiktokId)}</div>
-            <div class="order-row"><b>Mệnh giá:</b> ${escapeHtml(o.denom)}</div>
+            <div class="order-row"><b>Mệnh giá:</b> ${escapeHtml(o.denom)}${refundTag}</div>
             <div class="safety-note">Hãy đổi mk sau khi cày xong để đảm bảo tk và uy tín của shop</div>
           </div>
         `;
@@ -1062,6 +1115,81 @@
       });
     }
 
+    function renderAdminNotices() {
+      const user = getCurrentUser();
+      const el = document.getElementById('adminTopupNotices');
+      if (!user || user.role !== 'admin') return;
+
+      const notices = readJson(STORAGE_KEYS.TOPUP_NOTICES, []);
+      if (!notices.length) {
+        el.innerHTML = '<p style="color:var(--muted);margin:0;">Chưa có thông báo nạp thẻ nào.</p>';
+        return;
+      }
+
+      el.innerHTML = notices.map(n => {
+        let stHtml = '<span class="status-text st-review">Chờ Admin kiểm tra</span>';
+        if (n.status === 'approved') stHtml = '<span class="status-text st-farming">Đã duyệt → Đang cày</span>';
+        if (n.status === 'bad_serial') stHtml = '<span class="status-text st-bad-serial">Số seri ko dùng dc 🧐❗️</span>';
+
+        return `
+          <div class="admin-rect-card">
+            <div class="admin-rect-top">
+              <div><b>${escapeHtml(n.userId)}</b> nạp <b>${escapeHtml(n.cardType)} ${escapeHtml(n.label)}</b> (Seri: <code>${escapeHtml(n.serial)}</code>)</div>
+              ${stHtml}
+            </div>
+            <div class="admin-rect-actions">
+              <button onclick="approveNotice('${n.id}')">Nạp ok → Cày đơn</button>
+              <button class="danger" onclick="rejectNoticeBadSerial('${n.id}')">Sai seri</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function approveNotice(noticeId) {
+      const notices = readJson(STORAGE_KEYS.TOPUP_NOTICES, []);
+      const n = notices.find(x => x.id === noticeId);
+      if (!n) return;
+      n.status = 'approved';
+      writeJson(STORAGE_KEYS.TOPUP_NOTICES, notices);
+
+      const orders = readJson(STORAGE_KEYS.ORDERS, []);
+      const target = orders.find(o => o.ownerId === n.userId && (o.status === 'offline' || o.status === 'review'));
+      if (target) target.status = 'farming';
+      writeJson(STORAGE_KEYS.ORDERS, orders);
+
+      updateAuthUI();
+      renderAdminOrders();
+    }
+
+    function rejectNoticeBadSerial(noticeId) {
+      const notices = readJson(STORAGE_KEYS.TOPUP_NOTICES, []);
+      const n = notices.find(x => x.id === noticeId);
+      if (!n) return;
+      n.status = 'bad_serial';
+      writeJson(STORAGE_KEYS.TOPUP_NOTICES, notices);
+
+      if (n.userId !== ADMIN_ACCOUNT.id) {
+        const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+        const uIdx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === String(n.userId).toLowerCase());
+        if (uIdx !== -1) {
+          users[uIdx].balance = Math.max(0, Number(users[uIdx].balance || 0) - Number(n.amount || 0));
+          writeJson(STORAGE_KEYS.USERS, users);
+        }
+      }
+
+      const orders = readJson(STORAGE_KEYS.ORDERS, []);
+      const target = orders.find(o => o.ownerId === n.userId);
+      if (target) {
+        target.status = 'bad_serial';
+        refundOrderIfNeeded(target);
+      }
+      writeJson(STORAGE_KEYS.ORDERS, orders);
+
+      updateAuthUI();
+      renderAdminOrders();
+    }
+
     function renderAdminOrders() {
       const user = getCurrentUser();
       const container = document.getElementById('adminOrdersList');
@@ -1069,6 +1197,8 @@
         container.innerHTML = '<p style="color:#fca5a5;">Chỉ tài khoản Admin mới xem được khu vực này.</p>';
         return;
       }
+
+      renderAdminNotices();
 
       const orders = sortOrdersZingFirst(readJson(STORAGE_KEYS.ORDERS, []));
       if (!orders.length) {
@@ -1088,9 +1218,9 @@
             <div class="admin-rect-top">
               <div>
                 ${cardBadge}
-                <strong style="margin-left:6px;">${escapeHtml(o.id)} — ${escapeHtml(o.rbxUser)}</strong>
+                <strong style="margin-left:6px;">${escapeHtml(o.id)} — ${escapeHtml(o.rbxUser)} (${escapeHtml(o.ownerId)})</strong>
               </div>
-              <span class="status-pill ${st.cls}">${st.text}</span>
+              <span class="status-text ${st.cls}">${st.text}</span>
             </div>
             <div class="order-row"><b>Gói:</b> ${escapeHtml(o.pkg)} • <b>MK TK:</b> ${escapeHtml(o.rbxPass)} • <b>TikTok:</b> ${escapeHtml(o.tiktokId)}</div>
             <div class="admin-rect-actions">
@@ -1099,10 +1229,11 @@
                 <option value="review" ${o.status === 'review' ? 'selected' : ''}>2. Đang xử lí (Vàng)</option>
                 <option value="farming" ${o.status === 'farming' ? 'selected' : ''}>3. Đang cày (Cầu vồng)</option>
                 <option value="done" ${o.status === 'done' ? 'selected' : ''}>4. Hoàn thành (Xanh lá)</option>
-                <option value="wrong_pass" ${o.status === 'wrong_pass' ? 'selected' : ''}>5. Sai mk 🤔 (Đen)</option>
+                <option value="wrong_pass" ${o.status === 'wrong_pass' ? 'selected' : ''}>5. Sai mk 🤔 (Đen - Hoàn tiền)</option>
+                <option value="bad_serial" ${o.status === 'bad_serial' ? 'selected' : ''}>6. Số seri ko dùng dc 🧐❗️ (Đỏ đậm - Hoàn tiền)</option>
               </select>
-              <button class="wrong-pass-btn" onclick="updateOrderStatus('${o.id}', 'wrong_pass')">Sai mk</button>
-              <button class="danger" onclick="deleteOrder('${o.id}')">Xóa đơn</button>
+              <button class="danger" onclick="cancelAndRefundOrder('${o.id}')">Hủy đơn & hoàn tiền</button>
+              <button class="secondary" onclick="deleteOrder('${o.id}')">Xóa đơn</button>
             </div>
           </div>
         `;
@@ -1114,8 +1245,23 @@
       const idx = orders.findIndex(o => o.id === orderId);
       if (idx !== -1) {
         orders[idx].status = status;
+        if (status === 'wrong_pass' || status === 'bad_serial') {
+          refundOrderIfNeeded(orders[idx]);
+        }
         writeJson(STORAGE_KEYS.ORDERS, orders);
-        renderMe();
+        updateAuthUI();
+        renderAdminOrders();
+      }
+    }
+
+    function cancelAndRefundOrder(orderId) {
+      const orders = readJson(STORAGE_KEYS.ORDERS, []);
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx !== -1) {
+        refundOrderIfNeeded(orders[idx]);
+        orders[idx].status = 'offline';
+        writeJson(STORAGE_KEYS.ORDERS, orders);
+        updateAuthUI();
         renderAdminOrders();
       }
     }
@@ -1123,7 +1269,7 @@
     function deleteOrder(orderId) {
       const orders = readJson(STORAGE_KEYS.ORDERS, []).filter(o => o.id !== orderId);
       writeJson(STORAGE_KEYS.ORDERS, orders);
-      renderMe();
+      updateAuthUI();
       renderAdminOrders();
     }
 
