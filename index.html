@@ -43,7 +43,6 @@
       background-attachment: fixed;
     }
 
-    /* Đảo dừa & sóng trang trí background */
     body::before {
       content: "";
       position: fixed;
@@ -166,6 +165,30 @@
       padding: 8px 12px;
     }
 
+    .section-tag {
+      margin: 18px 0 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--outline);
+      background: rgba(255, 253, 245, 0.92);
+      border: 2.5px solid var(--outline);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 3px 0 rgba(90, 60, 34, 0.25);
+    }
+
+    .service-note-banner {
+      background: #fff7ed;
+      border: 2.5px solid #c2410c;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #7c2d12;
+      box-shadow: 0 3px 0 rgba(124, 45, 18, 0.22);
+    }
+
     .poster-list {
       display: flex;
       flex-direction: column;
@@ -193,10 +216,22 @@
       flex-direction: column;
     }
 
+    .pkg-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     .pkg-name {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
       color: var(--ink);
+    }
+
+    .pkg-gift {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #7c2d12;
     }
 
     .pkg-right {
@@ -212,10 +247,16 @@
       border: 2.5px solid var(--outline);
       border-radius: 14px;
       padding: 6px 14px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       box-shadow: 0 3px 0 var(--outline);
       -webkit-text-stroke: 0.5px var(--outline);
+    }
+
+    .price-pill.free-pill {
+      background: linear-gradient(180deg, #22c55e, #15803d);
+      color: #fff;
+      -webkit-text-stroke: 0;
     }
 
     .price-pill.combo-red {
@@ -354,20 +395,13 @@
       margin-top: 12px;
     }
 
-    /* Màu chữ trạng thái (không dùng nền màu) */
     .status-text {
       font-weight: 900;
       font-size: 14px;
     }
 
-    .st-offline {
-      color: #dc2626;
-    }
-
-    .st-review {
-      color: #ca8a04;
-    }
-
+    .st-offline { color: #dc2626; }
+    .st-review { color: #ca8a04; }
     .st-farming {
       background: linear-gradient(90deg, #e11d48, #ea580c, #ca8a04, #16a34a, #0284c7, #7e22ce, #db2777);
       background-size: 240% 240%;
@@ -376,18 +410,9 @@
       background-clip: text;
       color: transparent;
     }
-
-    .st-done {
-      color: #15803d;
-    }
-
-    .st-wrong-pass {
-      color: #090c12;
-    }
-
-    .st-bad-serial {
-      color: #7f1d1d;
-    }
+    .st-done { color: #15803d; }
+    .st-wrong-pass { color: #090c12; }
+    .st-bad-serial { color: #7f1d1d; }
 
     @keyframes rainbowShift {
       0% { background-position: 0% 50%; }
@@ -507,40 +532,137 @@
         <h1 class="poster-title">Dịch Vụ Cày Thuê Blox Fruits</h1>
         <div class="poster-ribbon">UY TÍN • NHANH CHÓNG • AN TOÀN</div>
         <p class="poster-sub">
-          1 đơn có thể mất <b>1–2 tuần</b> vì chủ shop còn đi học &amp; kiểm tra • Khi nào bắt đầu vô cày mới trả tiền (tránh hiểu lầm scam).
+          1 đơn có thể mất <b>1–2 tuần</b> vì chủ shop còn đi học &amp; kiểm tra • Khi nào bắt đầu vô cày mới trả tiền (tránh hiểu lầm scam) • <b>Không nhận cày Tộc V4</b>.
         </p>
       </div>
 
+      <div class="section-tag">Gói Cày Level &amp; Combo</div>
       <div class="poster-list">
         <div class="poster-pkg-row">
-          <span class="pkg-name">Lv 1 → Sea 2</span>
+          <div class="pkg-meta">
+            <span class="pkg-name">Lv 1 → Sea 2</span>
+            <span class="pkg-gift">Tặng kèm: 10 Tr Beli + Tộc V2</span>
+          </div>
           <div class="pkg-right">
             <span class="price-pill">20.000đ (20K)</span>
-            <button onclick="selectPackage('Lv 1 → Sea 2', 20000)">Chọn gói</button>
+            <button onclick="selectPackage('Lv 1 → Sea 2 (10M Beli + Tộc V2)', 20000, false)">Chọn gói</button>
           </div>
         </div>
 
         <div class="poster-pkg-row">
-          <span class="pkg-name">Sea 2 → Sea 3</span>
+          <div class="pkg-meta">
+            <span class="pkg-name">Sea 2 → Sea 3</span>
+            <span class="pkg-gift">Tặng kèm: 10 Tr Beli + Tộc V3</span>
+          </div>
           <div class="pkg-right">
             <span class="price-pill">20.000đ (20K)</span>
-            <button onclick="selectPackage('Sea 2 → Sea 3', 20000)">Chọn gói</button>
+            <button onclick="selectPackage('Sea 2 → Sea 3 (10M Beli + Tộc V3)', 20000, false)">Chọn gói</button>
           </div>
         </div>
 
         <div class="poster-pkg-row">
-          <span class="pkg-name">Lv 1500 → Max</span>
+          <div class="pkg-meta">
+            <span class="pkg-name">Lv 1500 → Max</span>
+            <span class="pkg-gift">Tặng kèm: 10 Tr Beli + Tộc V3</span>
+          </div>
           <div class="pkg-right">
             <span class="price-pill">30.000đ (30K)</span>
-            <button onclick="selectPackage('Lv 1500 → Max', 30000)">Chọn gói</button>
+            <button onclick="selectPackage('Lv 1500 → Max (10M Beli + Tộc V3)', 30000, false)">Chọn gói</button>
           </div>
         </div>
 
         <div class="poster-pkg-row combo">
-          <span class="pkg-name">COMBO: Lv 1 → MAX</span>
+          <div class="pkg-meta">
+            <span class="pkg-name">COMBO: Lv 1 → MAX</span>
+            <span class="pkg-gift">Tặng kèm: 20 Tr Beli + Tộc V3 + Godhuman + Trái Đỏ</span>
+          </div>
           <div class="pkg-right" style="margin-top:8px;">
             <span class="price-pill combo-red">CHỈ 50.000đ (50K)</span>
-            <button onclick="selectPackage('Combo Full', 50000)">Chọn gói</button>
+            <button onclick="selectPackage('Combo Full (20M Beli + Tộc V3 + Godhuman + Trái Đỏ)', 50000, false)">Chọn gói</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-tag">Dịch Vụ Lẻ (Tộc V2/V3 • Săn Sea • Raid • Beli • Fragment • Trái V2)</div>
+      <div class="service-note-banner">
+        📌 Lưu ý Tộc: Nhận <b>cả 2 Tộc V2 + V3 (5K)</b> hoặc <b>lên lẻ Tộc V2 / Tộc V3 (FREE khi ib)</b> • Chọn dịch vụ lẻ Tộc vui lòng nhắn tin trực tiếp với <b>@oanh_noxass</b> hoặc <b>@noxass_vn</b> trên TikTok để được nhận lẻ và hỗ trợ combo <b>V2 + V3 5K</b> (Không nhận Tộc V4).
+      </div>
+
+      <div class="poster-list">
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Combo Tộc V2 + V3 (Không nhận V4)</span>
+            <span class="pkg-gift">Nhắn @oanh_noxass hoặc @noxass_vn trên TikTok để chốt 5K</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill">5.000đ (5K)</span>
+            <button onclick="selectPackage('Combo Tộc V2 + V3 (5K)', 5000, true)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Lên Lẻ Tộc V2 (Không nhận V4)</span>
+            <span class="pkg-gift">Miễn phí khi ib @oanh_noxass hoặc @noxass_vn trên TikTok</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill free-pill">FREE (IB)</span>
+            <button onclick="selectPackage('Lên Lẻ Tộc V2 (FREE - IB TikTok)', 0, true)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Lên Lẻ Tộc V3 (Không nhận V4)</span>
+            <span class="pkg-gift">Miễn phí khi ib @oanh_noxass hoặc @noxass_vn trên TikTok</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill free-pill">FREE (IB)</span>
+            <button onclick="selectPackage('Lên Lẻ Tộc V3 (FREE - IB TikTok)', 0, true)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Săn Sea Event</span>
+            <span class="pkg-gift">Hỗ trợ săn Sea theo lượt/khung giờ (Không nhận Levi)</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill">15.000đ (15K)</span>
+            <button onclick="selectPackage('Săn Sea Event', 15000, false)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Đi Raid / Awaken Trái V2</span>
+            <span class="pkg-gift">Hỗ trợ Raid hoặc thức tỉnh full chiêu V2</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill">10.000đ (10K)</span>
+            <button onclick="selectPackage('Thức tỉnh Trái V2 / Raid', 10000, false)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Cày 10 Tr Beli</span>
+            <span class="pkg-gift">Farm tay 10.000.000 Beli</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill">10.000đ (10K)</span>
+            <button onclick="selectPackage('Cày 10 Tr Beli', 10000, false)">Chọn gói</button>
+          </div>
+        </div>
+
+        <div class="poster-pkg-row">
+          <div class="pkg-meta">
+            <span class="pkg-name">Cày 5.000 Nguyên Thạch (Fragment)</span>
+            <span class="pkg-gift">Dùng số dư ví nếu nạp Zing 20k</span>
+          </div>
+          <div class="pkg-right">
+            <span class="price-pill">5.000đ (5K)</span>
+            <button onclick="selectPackage('Cày 5.000 Fragment', 5000, false)">Chọn gói</button>
           </div>
         </div>
       </div>
@@ -550,6 +672,9 @@
         <p style="margin:0 0 12px;color:var(--ink-soft);font-size:13px;font-weight:700;">
           Gói đang chọn: <strong id="selectedPackageLabel" style="color:#1d6cb5;">Chưa chọn gói (bấm Chọn gói ở trên)</strong>
         </p>
+        <div id="tiktokDmNotice" class="service-note-banner hidden">
+          💬 Bạn vừa chọn dịch vụ lẻ Tộc: hãy nhắn tin với <b>@oanh_noxass</b> hoặc <b>@noxass_vn</b> trên TikTok để được lên lẻ (FREE) hoặc chốt <b>V2 + V3 5K</b> nha!
+        </div>
 
         <form id="orderForm" onsubmit="submitOrder(event)">
           <label>1. Tên tài khoản Roblox</label>
@@ -570,7 +695,7 @@
       </div>
 
       <div class="payment-footer-card">
-        <b>THANH TOÁN: THẺ ZING / GARENA</b> • Zing: 20k, 50k • Garena: 20k, 30k, 50k.
+        <b>THANH TOÁN: THẺ ZING / GARENA</b> • Zing: 20k, 50k (dư tiền giữ trong ví để mua gói 5k–15k) • Garena: 20k, 30k, 50k • IB TikTok: <b>@oanh_noxass</b> / <b>@noxass_vn</b>.
       </div>
     </section>
 
@@ -655,7 +780,6 @@
     </section>
   </main>
 
-  <!-- THANH ĐIỀU HƯỚNG DƯỚI -->
   <nav class="bottom-nav hidden" id="bottomNav">
     <button class="bottom-btn active" id="navServiceBtn" onclick="switchView('service')">1. Dịch vụ</button>
     <button class="bottom-btn" id="navTopupBtn" onclick="switchView('topup')">2. Nạp tiền</button>
@@ -663,7 +787,6 @@
     <button class="bottom-btn hidden" id="navAdminOrdersBtn" onclick="switchView('adminOrders')">4. Đơn hàng</button>
   </nav>
 
-  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
   <div id="authModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -726,7 +849,7 @@
       balance: Infinity
     };
 
-    let selectedPkg = { name: '', price: 0 };
+    let selectedPkg = { name: '', price: 0, isClanDm: false };
 
     function readJson(key, fallback) {
       try {
@@ -743,6 +866,7 @@
 
     function formatVnd(amount, isAdmin = false) {
       if (isAdmin || amount === Infinity || amount === 'Infinity') return '∞ đ';
+      if (Number(amount || 0) === 0) return 'FREE (IB TikTok)';
       return `${Number(amount || 0).toLocaleString('vi-VN')} đ`;
     }
 
@@ -772,15 +896,9 @@
       const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
       writeJson(STORAGE_KEYS.USERS, users);
 
-      if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
-        writeJson(STORAGE_KEYS.ORDERS, []);
-      }
-      if (!localStorage.getItem(STORAGE_KEYS.USED_SERIALS)) {
-        writeJson(STORAGE_KEYS.USED_SERIALS, []);
-      }
-      if (!localStorage.getItem(STORAGE_KEYS.TOPUP_NOTICES)) {
-        writeJson(STORAGE_KEYS.TOPUP_NOTICES, []);
-      }
+      if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) writeJson(STORAGE_KEYS.ORDERS, []);
+      if (!localStorage.getItem(STORAGE_KEYS.USED_SERIALS)) writeJson(STORAGE_KEYS.USED_SERIALS, []);
+      if (!localStorage.getItem(STORAGE_KEYS.TOPUP_NOTICES)) writeJson(STORAGE_KEYS.TOPUP_NOTICES, []);
     }
 
     function getSession() {
@@ -792,9 +910,7 @@
       if (!session || !session.id) return null;
       const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
       const found = users.find(u => String(u.id || '').trim().toLowerCase() === String(session.id).trim().toLowerCase()) || null;
-      if (found && found.role === 'admin') {
-        found.balance = Infinity;
-      }
+      if (found && found.role === 'admin') found.balance = Infinity;
       return found;
     }
 
@@ -913,9 +1029,10 @@
       openAuthModal('login');
     }
 
-    function selectPackage(pkgName, price) {
-      selectedPkg = { name: pkgName, price };
+    function selectPackage(pkgName, price, isClanDm = false) {
+      selectedPkg = { name: pkgName, price, isClanDm };
       document.getElementById('selectedPackageLabel').textContent = `${pkgName} (${formatVnd(price)})`;
+      document.getElementById('tiktokDmNotice').classList.toggle('hidden', !isClanDm);
       document.getElementById('orderFormBox').scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -1086,7 +1203,7 @@
       let tiktokId = document.getElementById('tiktokId').value.trim();
       if (!tiktokId.startsWith('@')) tiktokId = '@' + tiktokId;
 
-      if (!isAdmin) {
+      if (!isAdmin && selectedPkg.price > 0) {
         const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
         const uIdx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === user.id.toLowerCase());
         if (uIdx !== -1) {
@@ -1117,26 +1234,21 @@
       writeJson(STORAGE_KEYS.ORDERS, orders);
 
       document.getElementById('orderForm').reset();
-      selectedPkg = { name: '', price: 0 };
+      selectedPkg = { name: '', price: 0, isClanDm: false };
       document.getElementById('selectedPackageLabel').textContent = 'Chưa chọn gói (bấm Chọn gói ở trên)';
+      document.getElementById('tiktokDmNotice').classList.add('hidden');
       updateAuthUI();
       switchView(isAdmin ? 'adminOrders' : 'me');
     }
 
     function statusMeta(status) {
       switch (status) {
-        case 'review':
-          return { text: 'Đang xử lí (chủ shop đang xem đơn)', cls: 'st-review' };
-        case 'farming':
-          return { text: 'Đang cày', cls: 'st-farming' };
-        case 'done':
-          return { text: 'Hoàn thành', cls: 'st-done' };
-        case 'wrong_pass':
-          return { text: 'Sai mk 🤔', cls: 'st-wrong-pass' };
-        case 'bad_serial':
-          return { text: 'Số seri ko dùng dc 🧐❗️', cls: 'st-bad-serial' };
-        default:
-          return { text: 'Chủ shop chưa on nên chưa nhận đơn', cls: 'st-offline' };
+        case 'review': return { text: 'Đang xử lí (chủ shop đang xem đơn)', cls: 'st-review' };
+        case 'farming': return { text: 'Đang cày', cls: 'st-farming' };
+        case 'done': return { text: 'Hoàn thành', cls: 'st-done' };
+        case 'wrong_pass': return { text: 'Sai mk 🤔', cls: 'st-wrong-pass' };
+        case 'bad_serial': return { text: 'Số seri ko dùng dc 🧐❗️', cls: 'st-bad-serial' };
+        default: return { text: 'Chủ shop chưa on nên chưa nhận đơn', cls: 'st-offline' };
       }
     }
 
@@ -1174,9 +1286,7 @@
       meBalance.textContent = formatVnd(user.balance, isAdmin);
 
       const allOrders = readJson(STORAGE_KEYS.ORDERS, []);
-      const orders = isAdmin
-        ? allOrders
-        : allOrders.filter(o => o.ownerId === user.id);
+      const orders = isAdmin ? allOrders : allOrders.filter(o => o.ownerId === user.id);
 
       if (!orders.length) {
         serviceStatusEl.innerHTML = '<div>Gói: Chưa có đơn • Trạng thái: <span class="status-text st-offline">Chủ shop chưa on nên chưa nhận đơn</span></div>';
