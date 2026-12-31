@@ -200,7 +200,6 @@
     .msg-err { color: #fca5a5; font-size: 13px; font-weight: 700; margin-top: 6px; }
     .msg-ok { color: #86efac; font-size: 13px; font-weight: 700; margin-top: 6px; }
 
-    /* Thanh 3 mục ở dưới khi đã đăng nhập (4 mục cho Admin) */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -236,7 +235,6 @@
       border-color: transparent;
     }
 
-    /* Profile Me 3 dòng */
     .me-line {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -246,7 +244,6 @@
       font-size: 15px;
     }
 
-    /* Modal Đăng nhập / Đăng ký */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -274,7 +271,6 @@
       margin-top: 12px;
     }
 
-    /* Trạng thái đơn hàng */
     .status-pill {
       display: inline-block;
       padding: 6px 12px;
@@ -318,7 +314,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Danh sách đơn hình chữ nhật có thể vuốt cho Admin */
     .admin-orders-scroll {
       display: flex;
       flex-direction: column;
@@ -574,10 +569,10 @@
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <label>Tên ID</label>
-        <input type="text" id="loginId" required placeholder="Nhập tên ID..." />
+        <input type="text" id="loginId" required autocomplete="username" placeholder="Nhập tên ID..." />
 
         <label>Mật khẩu</label>
-        <input type="password" id="loginPass" required placeholder="Nhập mật khẩu..." />
+        <input type="password" id="loginPass" required autocomplete="current-password" placeholder="Nhập mật khẩu..." />
 
         <div id="loginMsg" class="msg-err hidden"></div>
 
@@ -593,13 +588,13 @@
 
       <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
         <label>1. Tên ID</label>
-        <input type="text" id="regId" required placeholder="Tạo tên ID..." />
+        <input type="text" id="regId" required autocomplete="username" placeholder="Tạo tên ID..." />
 
         <label>2. Mật khẩu</label>
-        <input type="password" id="regPass" required placeholder="Tạo mật khẩu..." />
+        <input type="password" id="regPass" required autocomplete="new-password" placeholder="Tạo mật khẩu..." />
 
         <label>3. Nhập lại mật khẩu</label>
-        <input type="password" id="regPassConfirm" required placeholder="Nhập lại mật khẩu..." />
+        <input type="password" id="regPassConfirm" required autocomplete="new-password" placeholder="Nhập lại mật khẩu..." />
 
         <div id="regMsg" class="msg-err hidden"></div>
 
@@ -613,10 +608,10 @@
 
   <script>
     const STORAGE_KEYS = {
-      USERS: 'noxass_users_v3',
-      SESSION: 'noxass_session_v3',
-      ORDERS: 'noxass_orders_v3',
-      USED_SERIALS: 'noxass_used_serials_v3'
+      USERS: 'noxass_users_v4',
+      SESSION: 'noxass_session_v4',
+      ORDERS: 'noxass_orders_v4',
+      USED_SERIALS: 'noxass_used_serials_v4'
     };
 
     const ADMIN_ACCOUNT = {
@@ -646,12 +641,32 @@
       return `${Number(amount || 0).toLocaleString('vi-VN')} đ`;
     }
 
-    function initStorage() {
-      const users = readJson(STORAGE_KEYS.USERS, []);
-      if (!users.some(u => u.id === ADMIN_ACCOUNT.id)) {
-        users.push({ id: ADMIN_ACCOUNT.id, pass: ADMIN_ACCOUNT.pass, role: 'admin', balance: 999999999999 });
-        writeJson(STORAGE_KEYS.USERS, users);
+    function syncAdminAccount(users) {
+      const idx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === ADMIN_ACCOUNT.id.toLowerCase());
+      const adminRecord = {
+        id: ADMIN_ACCOUNT.id,
+        pass: ADMIN_ACCOUNT.pass,
+        role: 'admin',
+        balance: 999999999999
+      };
+      if (idx === -1) {
+        users.unshift(adminRecord);
+      } else {
+        users[idx] = {
+          ...users[idx],
+          id: ADMIN_ACCOUNT.id,
+          pass: ADMIN_ACCOUNT.pass,
+          role: 'admin',
+          balance: 999999999999
+        };
       }
+      return users;
+    }
+
+    function initStorage() {
+      const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+      writeJson(STORAGE_KEYS.USERS, users);
+
       if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
         writeJson(STORAGE_KEYS.ORDERS, []);
       }
@@ -666,9 +681,9 @@
 
     function getCurrentUser() {
       const session = getSession();
-      if (!session) return null;
-      const users = readJson(STORAGE_KEYS.USERS, []);
-      const found = users.find(u => u.id === session.id) || null;
+      if (!session || !session.id) return null;
+      const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+      const found = users.find(u => String(u.id || '').trim().toLowerCase() === String(session.id).trim().toLowerCase()) || null;
       if (found && found.role === 'admin') {
         found.balance = Infinity;
       }
@@ -728,8 +743,8 @@
     function handleRegister(e) {
       e.preventDefault();
       const id = document.getElementById('regId').value.trim();
-      const pass = document.getElementById('regPass').value;
-      const confirmPass = document.getElementById('regPassConfirm').value;
+      const pass = document.getElementById('regPass').value.trim();
+      const confirmPass = document.getElementById('regPassConfirm').value.trim();
       const msg = document.getElementById('regMsg');
 
       if (!id || !pass) {
@@ -743,8 +758,8 @@
         return;
       }
 
-      const users = readJson(STORAGE_KEYS.USERS, []);
-      if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) {
+      const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+      if (users.some(u => String(u.id || '').trim().toLowerCase() === id.toLowerCase())) {
         msg.textContent = 'Tên ID này đã tồn tại!';
         msg.classList.remove('hidden');
         return;
@@ -761,21 +776,25 @@
     function handleLogin(e) {
       e.preventDefault();
       const id = document.getElementById('loginId').value.trim();
-      const pass = document.getElementById('loginPass').value;
+      const pass = document.getElementById('loginPass').value.trim();
       const msg = document.getElementById('loginMsg');
 
-      const users = readJson(STORAGE_KEYS.USERS, []);
-      const found = users.find(u => u.id === id && u.pass === pass);
+      const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+      const found = users.find(u =>
+        String(u.id || '').trim().toLowerCase() === id.toLowerCase() &&
+        String(u.pass || '').trim() === pass
+      );
       if (!found) {
         msg.textContent = 'Sai tên ID hoặc mật khẩu!';
         msg.classList.remove('hidden');
         return;
       }
 
-      writeJson(STORAGE_KEYS.SESSION, { id: found.id, role: found.role });
+      const prevSession = getSession() || {};
+      writeJson(STORAGE_KEYS.SESSION, { ...prevSession, id: found.id, role: found.role });
       updateAuthUI();
       closeAuthModal();
-      switchView('service');
+      switchView(found.role === 'admin' ? 'adminOrders' : 'service');
     }
 
     function handleLogout() {
@@ -891,8 +910,8 @@
       writeJson(STORAGE_KEYS.USED_SERIALS, used);
 
       if (user.role !== 'admin') {
-        const users = readJson(STORAGE_KEYS.USERS, []);
-        const idx = users.findIndex(u => u.id === user.id);
+        const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+        const idx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === user.id.toLowerCase());
         if (idx !== -1) {
           users[idx].balance = Number(users[idx].balance || 0) + amount;
           writeJson(STORAGE_KEYS.USERS, users);
@@ -942,8 +961,8 @@
       if (!tiktokId.startsWith('@')) tiktokId = '@' + tiktokId;
 
       if (!isAdmin) {
-        const users = readJson(STORAGE_KEYS.USERS, []);
-        const uIdx = users.findIndex(u => u.id === user.id);
+        const users = syncAdminAccount(readJson(STORAGE_KEYS.USERS, []));
+        const uIdx = users.findIndex(u => String(u.id || '').trim().toLowerCase() === user.id.toLowerCase());
         if (uIdx !== -1) {
           users[uIdx].balance = balance - selectedPkg.price;
           writeJson(STORAGE_KEYS.USERS, users);
@@ -963,7 +982,7 @@
         tiktokId,
         cardType,
         denom: formatVnd(selectedPkg.price),
-        status: 'offline', // offline | review | farming | done | wrong_pass
+        status: 'offline',
         createdAt: new Date().toLocaleString('vi-VN')
       });
       writeJson(STORAGE_KEYS.ORDERS, orders);
